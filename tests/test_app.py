@@ -19,7 +19,7 @@ import httpx2
 import pytest
 from soar_sdk.exceptions import ActionFailure
 
-from src.app import LookupIpParams, lookup_ip
+from src.app import LookupIpParams, app, lookup_ip
 from src.query_api import TorRequestParams, make_request
 from src.tor_client import get_exit_snapshot, get_recent_exits
 
@@ -79,6 +79,28 @@ def test_lookup_combines_lists_without_caching_recent_exits():
     asset.cache_state.put_all.assert_called_once_with({"ip_list": ["192.0.2.1"], "last_updated": 123})
     assert soar.set_summary.call_args.args[0].model_dump() == {"num_exit_nodes": 2}
     soar.set_message.assert_called_once_with("Successfully investigated IPs")
+
+
+@pytest.mark.parametrize(
+    "responses, error",
+    [
+        ([httpx2.Response(503)], "Error from exit node list server"),
+        ([httpx2.Response(200, text=SNAPSHOT), httpx2.Response(503)], "Error from recent exit node list server"),
+    ],
+)
+def test_lookup_failure_keeps_the_input_parameter(responses, error):
+    params = LookupIpParams(ip="198.51.100.2, 192.0.2.1")
+    asset = Mock()
+    asset.cache_state.get_all.return_value = {}
+    with patch("src.app.httpx2.Client") as factory, patch.object(app.actions_manager, "add_result") as add_result:
+        factory.return_value.__enter__.return_value.get.side_effect = responses
+        assert not app.get_actions()["lookup_ip"](params, soar=Mock(), asset=asset)
+
+    result = add_result.call_args.args[0]
+    assert not result.get_status()
+    assert result.get_param() == {"ip": params.ip}
+    assert result.get_data() == []
+    assert error in result.get_message()
 
 
 def test_make_request_routes_to_onionoo_and_preserves_http_response():

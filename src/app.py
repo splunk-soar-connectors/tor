@@ -14,9 +14,10 @@
 
 import httpx2
 from soar_sdk.abstract import SOARClient
-from soar_sdk.action_results import ActionOutput, OutputField
+from soar_sdk.action_results import ActionOutput, ActionResult, OutputField
 from soar_sdk.app import App
 from soar_sdk.asset import BaseAsset
+from soar_sdk.exceptions import ActionFailure
 from soar_sdk.logging import getLogger
 from soar_sdk.params import Param, Params
 
@@ -78,15 +79,21 @@ def test_connectivity(asset: BaseAsset) -> None:
     action_type="investigate",
     read_only=True,
     render_as="table",
+    output_class=LookupIpOutput,
     summary_type=LookupIpSummary,
 )
-def lookup_ip(params: LookupIpParams, soar: SOARClient[LookupIpSummary], asset: BaseAsset) -> list[LookupIpOutput]:
+def lookup_ip(params: LookupIpParams, soar: SOARClient[LookupIpSummary], asset: BaseAsset):
     ips = [ip for raw_ip in params.ip.split(",") if (ip := raw_ip.strip())]
-    with httpx2.Client(timeout=DEFAULT_TIMEOUT) as client:
-        exits = get_exit_snapshot(client, asset.cache_state)
-        if ips:
-            # Tor Check redirects the legacy CGI endpoint to the same bulk list for every IP.
-            exits |= get_recent_exits(client)
+    try:
+        with httpx2.Client(timeout=DEFAULT_TIMEOUT) as client:
+            exits = get_exit_snapshot(client, asset.cache_state)
+            if ips:
+                # Tor Check redirects the legacy CGI endpoint to the same bulk list for every IP.
+                exits |= get_recent_exits(client)
+    except ActionFailure as exc:
+        # The SDK's generic failure adapter omits parameters needed by failure-path playbooks.
+        exc.set_action_name("lookup ip")
+        return ActionResult(status=False, message=str(exc), param=params.model_dump())
 
     rows = [LookupIpOutput(ip=ip, is_exit_node=ip in exits) for ip in ips]
     soar.set_summary(LookupIpSummary(num_exit_nodes=sum(row.is_exit_node for row in rows)))
@@ -98,7 +105,7 @@ request_action = app.make_request()(make_request)
 request_action.meta.read_only = True
 request_action.meta.verbose = (
     "Send a GET request to Tor Check or Onionoo. Select an endpoint and pass any query parameters separately. "
-    "The action returns the HTTP status and response body."
+    "A completed HTTP request returns the status code and response body, including HTTP error responses."
 )
 
 

@@ -71,7 +71,7 @@ Query a public Tor Check or Tor Metrics Onionoo endpoint.
 Type: **generic** <br>
 Read only: **True**
 
-Send a GET request to Tor Check or Onionoo. Select an endpoint and pass any query parameters separately. The action returns the HTTP status and response body.
+Send a GET request to Tor Check or Onionoo. Select an endpoint and pass any query parameters separately. A completed HTTP request returns the status code and response body, including HTTP error responses.
 
 #### Action Parameters
 
@@ -81,9 +81,9 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 **endpoint** | required | Tor Check or Onionoo endpoint path, for example details or api/ip. | string | |
 **headers** | optional | Optional JSON object with Accept, Accept-Encoding, If-Modified-Since, or User-Agent headers. | string | |
 **query_parameters** | optional | Parameters to append to the URL (JSON object or query string). An example is ?key=value&key2=value2 | string | |
-**body** | optional | The body to send with the request (JSON object). An example is {'key': 'value', 'key2': 'value2'} | string | |
+**body** | optional | Leave empty. Tor GET requests do not accept a body. | string | |
 **timeout** | optional | The timeout for the request in seconds. | numeric | |
-**verify_ssl** | optional | Whether to verify the SSL certificate. Default is True. | boolean | |
+**verify_ssl** | optional | Keep enabled. Tor Project requests require certificate verification. | boolean | |
 
 #### Action Output
 

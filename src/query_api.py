@@ -43,6 +43,12 @@ class TorRequestParams(MakeRequestParams):
         description="Optional JSON object with Accept, Accept-Encoding, If-Modified-Since, or User-Agent headers.",
         required=False,
     )
+    body: str = Param(description="Leave empty. Tor GET requests do not accept a body.", required=False)
+    verify_ssl: bool = Param(
+        description="Keep enabled. Tor Project requests require certificate verification.",
+        required=False,
+        default=True,
+    )
 
 
 def _request_headers(value: str | None) -> dict[str, str]:
