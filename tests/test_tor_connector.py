@@ -17,7 +17,6 @@ import types
 import unittest
 from unittest.mock import Mock, patch
 
-
 phantom = types.ModuleType("phantom")
 phantom_app = types.ModuleType("phantom.app")
 phantom_app.APP_SUCCESS = "success"
