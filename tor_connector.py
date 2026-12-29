@@ -58,7 +58,9 @@ class TordnselConnector(BaseConnector):
                 except ValueError:
                     pass
         if not ip_list and not any(line.startswith("#") for line in exit_list.splitlines()):
-            return action_result.set_status(phantom.APP_ERROR, "Recent exit node list did not contain usable data"), []
+            return action_result.set_status(
+                phantom.APP_ERROR, "Recent exit node list did not contain usable data"
+            ), []
         return phantom.APP_SUCCESS, ip_list
 
     def _download_save_list(self, action_result, cur_time):
@@ -73,8 +75,14 @@ class TordnselConnector(BaseConnector):
         ret_val, ip_list_exit_address = self._parse_exit_list(action_result, exit_lits)
         if phantom.is_fail(ret_val):
             return ret_val
-        if "ExitNode" not in exit_lits or "ExitAddress" not in exit_lits or not ip_list_exit_address:
-            return action_result.set_status(phantom.APP_ERROR, "Exit node list did not contain usable data")
+        if (
+            "ExitNode" not in exit_lits
+            or "ExitAddress" not in exit_lits
+            or not ip_list_exit_address
+        ):
+            return action_result.set_status(
+                phantom.APP_ERROR, "Exit node list did not contain usable data"
+            )
 
         ip_list = list(set(ip_list_exit_address))
         self._state["ip_list"] = ip_list
@@ -85,14 +93,24 @@ class TordnselConnector(BaseConnector):
         recent_exits = set()
         for ip in ips:
             try:
-                res = requests.get(f"https://check.torproject.org/cgi-bin/TorBulkExitList.py?ip={ip}", timeout=DEFAULT_TIMEOUT)
+                res = requests.get(
+                    f"https://check.torproject.org/cgi-bin/TorBulkExitList.py?ip={ip}",
+                    timeout=DEFAULT_TIMEOUT,
+                )
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Error retrieving recent exit node list"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Error retrieving recent exit node list"
+                ), None
 
             if res.status_code != 200:
-                return action_result.set_status(phantom.APP_ERROR, f"Error from recent exit node list server: HTTP {res.status_code}"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Error from recent exit node list server: HTTP {res.status_code}",
+                ), None
 
-            ret_val, ip_list_past_16_hours = self._parse_exit_list_past_16_hours(action_result, res.text)
+            ret_val, ip_list_past_16_hours = self._parse_exit_list_past_16_hours(
+                action_result, res.text
+            )
             if phantom.is_fail(ret_val):
                 return ret_val, None
             recent_exits.update(ip_list_past_16_hours)
@@ -208,7 +226,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -242,7 +262,9 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platfrom. Error: " + str(e))

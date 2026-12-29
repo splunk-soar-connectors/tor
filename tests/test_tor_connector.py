@@ -79,21 +79,29 @@ class RecentExitTests(unittest.TestCase):
         response = Mock(status_code=200, text="# comment\n198.51.100.2\n")
 
         with patch("tor_connector.requests.get", return_value=response, create=True) as request:
-            result, recent_exits = self.connector._query_recent_exits(self.action_result, ["198.51.100.2"])
+            result, recent_exits = self.connector._query_recent_exits(
+                self.action_result, ["198.51.100.2"]
+            )
 
         self.assertEqual(result, "success")
         self.assertEqual(recent_exits, {"198.51.100.2"})
-        request.assert_called_once_with("https://check.torproject.org/cgi-bin/TorBulkExitList.py?ip=198.51.100.2", timeout=30)
+        request.assert_called_once_with(
+            "https://check.torproject.org/cgi-bin/TorBulkExitList.py?ip=198.51.100.2", timeout=30
+        )
 
     def test_recent_exit_http_failure_fails_the_action(self):
         response = Mock(status_code=500)
 
         with patch("tor_connector.requests.get", return_value=response, create=True):
-            result, recent_exits = self.connector._query_recent_exits(self.action_result, ["198.51.100.2"])
+            result, recent_exits = self.connector._query_recent_exits(
+                self.action_result, ["198.51.100.2"]
+            )
 
         self.assertEqual(result, "error")
         self.assertIsNone(recent_exits)
-        self.assertEqual(self.action_result.message, "Error from recent exit node list server: HTTP 500")
+        self.assertEqual(
+            self.action_result.message, "Error from recent exit node list server: HTTP 500"
+        )
 
     def test_recent_exit_list_filters_non_ip_lines(self):
         result, recent_exits = self.connector._parse_exit_list_past_16_hours(
