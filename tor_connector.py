@@ -25,7 +25,7 @@ import requests
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from tor_consts import *
+import tor_consts as consts
 
 
 class RetVal(tuple):
@@ -66,7 +66,9 @@ class TordnselConnector(BaseConnector):
     def _download_save_list(self, action_result, cur_time):
         self.save_progress("Updating exit node list")
         try:
-            r = requests.get("https://check.torproject.org/exit-addresses", timeout=DEFAULT_TIMEOUT)
+            r = requests.get(
+                "https://check.torproject.org/exit-addresses", timeout=consts.DEFAULT_TIMEOUT
+            )
         except Exception as e:
             return action_result.set_status(phantom.APP_ERROR, "Error retrieving exit node list", e)
         if r.status_code != 200:
@@ -95,7 +97,7 @@ class TordnselConnector(BaseConnector):
             try:
                 res = requests.get(
                     f"https://check.torproject.org/cgi-bin/TorBulkExitList.py?ip={ip}",
-                    timeout=DEFAULT_TIMEOUT,
+                    timeout=consts.DEFAULT_TIMEOUT,
                 )
             except Exception:
                 return action_result.set_status(
@@ -249,7 +251,7 @@ if __name__ == "__main__":
         login_url = BaseConnector._get_phantom_base_url() + "login"
         try:
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=DEFAULT_TIMEOUT)
+            r = requests.get(login_url, verify=verify, timeout=consts.DEFAULT_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -263,7 +265,7 @@ if __name__ == "__main__":
 
             print("Logging into Platform to get the session id")
             r2 = requests.post(
-                login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT
+                login_url, verify=verify, data=data, headers=headers, timeout=consts.DEFAULT_TIMEOUT
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
