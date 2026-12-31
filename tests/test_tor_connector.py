@@ -60,7 +60,7 @@ class RecentExitTests(unittest.TestCase):
         with patch("tor_connector.requests.get", return_value=response, create=True):
             result = self.connector._download_save_list(self.action_result, 123)
 
-        self.assertEqual(result, "success")
+        assert (result) == ("success")
         self.assertEqual(self.connector._state["ip_list"], ["192.0.2.1"])
 
     def test_invalid_exit_address_response_does_not_replace_cached_snapshot(self):
@@ -70,8 +70,8 @@ class RecentExitTests(unittest.TestCase):
         with patch("tor_connector.requests.get", return_value=response, create=True):
             result = self.connector._download_save_list(self.action_result, 123)
 
-        self.assertEqual(result, "error")
-        self.assertEqual(self.action_result.message, "Exit node list did not contain usable data")
+        assert (result) == ("error")
+        assert (self.action_result.message) == ("Exit node list did not contain usable data")
         self.assertEqual(self.connector._state, {"ip_list": ["192.0.2.1"], "last_updated": 1})
 
     def test_recent_exits_are_queried_per_lookup(self):
@@ -82,7 +82,7 @@ class RecentExitTests(unittest.TestCase):
                 self.action_result, ["198.51.100.2"]
             )
 
-        self.assertEqual(result, "success")
+        assert (result) == ("success")
         self.assertEqual(recent_exits, {"198.51.100.2"})
         request.assert_called_once_with(
             "https://check.torproject.org/cgi-bin/TorBulkExitList.py?ip=198.51.100.2", timeout=30
@@ -96,18 +96,16 @@ class RecentExitTests(unittest.TestCase):
                 self.action_result, ["198.51.100.2"]
             )
 
-        self.assertEqual(result, "error")
-        self.assertIsNone(recent_exits)
-        self.assertEqual(
-            self.action_result.message, "Error from recent exit node list server: HTTP 500"
-        )
+        assert (result) == ("error")
+        assert (recent_exits) is None
+        assert (self.action_result.message) == ("Error from recent exit node list server: HTTP 500")
 
     def test_recent_exit_list_filters_non_ip_lines(self):
         result, recent_exits = self.connector._parse_exit_list_past_16_hours(
             self.action_result, "# list of exits\n198.51.100.2\n<html>blocked</html>\n"
         )
 
-        self.assertEqual(result, "success")
+        assert (result) == ("success")
         self.assertEqual(recent_exits, ["198.51.100.2"])
 
 
