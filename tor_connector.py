@@ -123,7 +123,7 @@ class TordnselConnector(BaseConnector):
         download_list_interval = 30
         cur_time = int(time.time())
         last_updated = self._state.get("last_updated")
-        is_list = True if self._state.get("ip_list") else False
+        is_list = bool(self._state.get("ip_list"))
         if force_update:
             ret_val = self._download_save_list(action_result, cur_time)
             if phantom.is_fail(ret_val):
