@@ -61,7 +61,7 @@ class RecentExitTests(unittest.TestCase):
             result = self.connector._download_save_list(self.action_result, 123)
 
         assert (result) == ("success")
-        self.assertEqual(self.connector._state["ip_list"], ["192.0.2.1"])
+        assert self.connector._state["ip_list"] == ["192.0.2.1"]
 
     def test_invalid_exit_address_response_does_not_replace_cached_snapshot(self):
         self.connector._state = {"ip_list": ["192.0.2.1"], "last_updated": 1}
@@ -72,7 +72,7 @@ class RecentExitTests(unittest.TestCase):
 
         assert (result) == ("error")
         assert (self.action_result.message) == ("Exit node list did not contain usable data")
-        self.assertEqual(self.connector._state, {"ip_list": ["192.0.2.1"], "last_updated": 1})
+        assert self.connector._state == {"ip_list": ["192.0.2.1"], "last_updated": 1}
 
     def test_recent_exits_are_queried_per_lookup(self):
         response = Mock(status_code=200, text="# comment\n198.51.100.2\n")
@@ -83,7 +83,7 @@ class RecentExitTests(unittest.TestCase):
             )
 
         assert (result) == ("success")
-        self.assertEqual(recent_exits, {"198.51.100.2"})
+        assert recent_exits == {"198.51.100.2"}
         request.assert_called_once_with(
             "https://check.torproject.org/cgi-bin/TorBulkExitList.py?ip=198.51.100.2", timeout=30
         )
@@ -106,7 +106,7 @@ class RecentExitTests(unittest.TestCase):
         )
 
         assert (result) == ("success")
-        self.assertEqual(recent_exits, ["198.51.100.2"])
+        assert recent_exits == ["198.51.100.2"]
 
 
 if __name__ == "__main__":
